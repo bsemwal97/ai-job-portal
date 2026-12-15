@@ -1,0 +1,19 @@
+# The deployable site is the Vite + React frontend in /client.
+# The Express API in /server is hosted separately (see render.yaml).
+[build]
+  base = "client"
+  # Install the client's own dependencies (incl. devDependencies such as vite)
+  # before building, so the build works even when no install step runs first.
+  command = "npm ci --include=dev && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 requires Node ^20.19 or >=22.12; 22 matches CI and the client Dockerfile.
+  NODE_VERSION = "22"
+
+# React Router handles routing in the browser, so deep links like /jobs/123
+# must fall back to index.html (same as client/vercel.json and client/nginx.conf).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
